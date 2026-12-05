@@ -13,7 +13,7 @@ const HomePage = () => {
 				const data = await getTrendingMovies();
 				setMovies(data);
 			} catch (error) {
-				console.log(error);
+				console.error(error);
 				setError(error);
 			} finally {
 				setIsLoading(false);
@@ -28,16 +28,18 @@ const HomePage = () => {
 			{isLoading ? (
 				<h2>Loading movies...</h2>
 			) : error ? (
-				<h2>Something went wrong, try again...</h2>
+				<h2>{`Something went wrong, try again... Error:${error.message}`}</h2>
 			) : (
-				<>
-					<h2>Trending today</h2>
-					<ul>
-						{movies.map(movie => (
-							<Movie key={movie.id} movie={movie} />
-						))}
-					</ul>
-				</>
+				movies.length > 0 && (
+					<>
+						<h2>Trending today</h2>
+						<ul>
+							{movies.map(movie => (
+								<Movie key={movie.id} movie={movie} />
+							))}
+						</ul>
+					</>
+				)
 			)}
 		</>
 	);

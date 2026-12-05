@@ -26,3 +26,19 @@ export const getTrendingMovies = async () => {
 		console.log('Request completed');
 	}
 };
+
+export const getMoviesByQuery = async query => {
+	try {
+		const response = await api.get('/search/movie', {
+			params: {
+				language: 'en-US',
+				query
+			}
+		});
+		return response.data.results;
+	} catch (error) {
+		throw new Error('Something went wrong', { cause: error });
+	} finally {
+		console.log('Request completed');
+	}
+};
