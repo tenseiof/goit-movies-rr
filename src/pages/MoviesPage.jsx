@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 
 import { getMoviesByQuery } from '../services/movieService';
@@ -10,8 +10,15 @@ const MoviesPage = () => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState(null);
 	const [hasSearched, setHasSearched] = useState(false);
+	const [searchedQuery, setSearchedQuery] = useState('');
 
 	const controllerRef = useRef(null);
+
+	useEffect(() => {
+		return () => {
+			controllerRef.current?.abort();
+		};
+	}, []);
 
 	const handleAddMovie = async query => {
 		if (controllerRef.current) {
@@ -47,7 +54,9 @@ const MoviesPage = () => {
 		e.preventDefault();
 
 		const newQuery = query.toLowerCase().trim();
+		if (!newQuery) return;
 
+		setSearchedQuery(newQuery);
 		handleAddMovie(newQuery);
 	};
 
@@ -75,7 +84,7 @@ const MoviesPage = () => {
 				<h2>Something went wrong, try again...</h2>
 			) : movies.length > 0 ? (
 				<>
-					<h2>{`Results for ${query} movies:`}</h2>
+					<h2>{`Results for ${searchedQuery} movies:`}</h2>
 
 					{movies.map(movie => (
 						<Movie key={movie.id} movie={movie} />

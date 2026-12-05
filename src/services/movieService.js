@@ -42,3 +42,19 @@ export const getMoviesByQuery = async query => {
 		console.log('Request completed');
 	}
 };
+
+export const getMovieById = async id => {
+	try {
+		const response = await api.get('/search/movie', {
+			params: {
+				language: 'en-US',
+				id
+			}
+		});
+		return response.data.results;
+	} catch (error) {
+		throw new Error('Something went wrong', { cause: error });
+	} finally {
+		console.log('Request completed');
+	}
+};
