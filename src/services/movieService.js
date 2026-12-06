@@ -45,13 +45,12 @@ export const getMoviesByQuery = async query => {
 
 export const getMovieById = async id => {
 	try {
-		const response = await api.get('/search/movie', {
+		const response = await api.get(`/movie/${id}`, {
 			params: {
-				language: 'en-US',
-				id
+				language: 'en-US'
 			}
 		});
-		return response.data.results;
+		return response.data;
 	} catch (error) {
 		throw new Error('Something went wrong', { cause: error });
 	} finally {
