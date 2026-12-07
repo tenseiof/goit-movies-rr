@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router';
-import { getMovieById } from '../../services/movieService';
+import { Link, Outlet, useParams } from 'react-router';
 import axios from 'axios';
+import { getMovieById } from '../../services/movieService';
+
+const IMG_BASE_URL = 'https://image.tmdb.org/t/p/';
+const PLACEHOLDER_POSTER = 'https://placehold.co/300x450?text=No+Poster';
 
 const MovieDetails = () => {
 	const [movie, setMovie] = useState(null);
@@ -22,12 +25,18 @@ const MovieDetails = () => {
 		const fetchMovie = async () => {
 			setIsLoading(true);
 			setError(null);
+			setMovie(null);
 
 			try {
-				const data = await getMovieById(movieId);
+				const data = await getMovieById(movieId, {
+					signal: controller.signal
+				});
 				setMovie(data);
 			} catch (error) {
-				if (!axios.isCancel(error)) {
+				const isCanceled =
+					axios.isCancel(error) || axios.isCancel(error?.cause);
+
+				if (!isCanceled) {
 					console.error(error);
 					setError(error);
 				}
@@ -57,7 +66,87 @@ const MovieDetails = () => {
 		return null;
 	}
 
-	return <></>;
+	const {
+		title,
+		release_date,
+		vote_average,
+		overview,
+		poster_path,
+		backdrop_path,
+		genres = []
+	} = movie;
+
+	const releaseYear = release_date
+		? new Date(release_date).getFullYear()
+		: 'N/A';
+	const userScore =
+		vote_average != null ? `${Math.round(vote_average * 10)}%` : 'NR';
+	const posterUrl = poster_path
+		? `${IMG_BASE_URL}w500${poster_path}`
+		: PLACEHOLDER_POSTER;
+	const backdropUrl = backdrop_path
+		? `${IMG_BASE_URL}w1280${backdrop_path}`
+		: null;
+
+	return (
+		<>
+			<section
+				style={
+					backdropUrl
+						? {
+								backgroundImage: `url(${backdropUrl})`,
+								backgroundSize: 'cover',
+								backgroundPosition: 'center'
+							}
+						: { backgroundColor: '#fff' }
+				}
+			>
+				<article>
+					<img
+						src={posterUrl}
+						alt={`${title} poster`}
+						width={300}
+						height={450}
+					/>
+
+					<div>
+						<h1>
+							{title} <span>({releaseYear})</span>
+						</h1>
+
+						<p>User Score: {userScore}</p>
+
+						<h2>Overview</h2>
+						<p>{overview || 'No overview available.'}</p>
+
+						{genres.length > 0 && (
+							<>
+								<h2>Genres</h2>
+								<ul>
+									{genres.map(({ id, name }) => (
+										<li key={id}>{name}</li>
+									))}
+								</ul>
+							</>
+						)}
+					</div>
+				</article>
+			</section>
+
+			<section>
+				<h3>Additional information</h3>
+				<ul>
+					<li>
+						<Link to='cast'>Cast</Link>
+					</li>
+					<li>
+						<Link to='reviews'>Reviews</Link>
+					</li>
+				</ul>
+				<Outlet />
+			</section>
+		</>
+	);
 };
 
 export default MovieDetails;

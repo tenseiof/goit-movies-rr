@@ -43,17 +43,28 @@ export const getMoviesByQuery = async query => {
 	}
 };
 
-export const getMovieById = async id => {
+export const getMovieById = async (id, options = {}) => {
 	try {
 		const response = await api.get(`/movie/${id}`, {
-			params: {
-				language: 'en-US'
-			}
+			params: { language: 'en-US' },
+			...options
 		});
+
 		return response.data;
 	} catch (error) {
 		throw new Error('Something went wrong', { cause: error });
-	} finally {
-		console.log('Request completed');
+	}
+};
+
+export const getMovieCredits = async (id, options = {}) => {
+	try {
+		const response = await api.get(`/movie/${id}/credits`, {
+			params: { language: 'en-US' },
+			...options
+		});
+
+		return response.data.cast;
+	} catch (error) {
+		throw new Error('Something went wrong', { cause: error });
 	}
 };

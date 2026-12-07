@@ -3,6 +3,7 @@ import Layout from './Layout/Layout';
 import HomePage from '../pages/HomePage';
 import MovieDetails from './MovieDetails/MovieDetails';
 import MoviesPage from '../pages/MoviesPage';
+import { Cast } from './Cast/Cast';
 
 function App() {
 	return (
@@ -12,7 +13,7 @@ function App() {
 					<Route index element={<HomePage />} />
 					<Route path='movies' element={<MoviesPage />} />
 					<Route path='movies/:movieId' element={<MovieDetails />} />
-					<Route path='movies/:movieId/cast' element={''} />
+					<Route path='movies/:movieId/cast' element={<Cast />} />
 					<Route path='movies/:movieId/reviews' element={''} />
 				</Route>
 			</Routes>
