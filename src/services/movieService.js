@@ -68,3 +68,16 @@ export const getMovieCredits = async (id, options = {}) => {
 		throw new Error('Something went wrong', { cause: error });
 	}
 };
+
+export const getMovieReviews = async (id, options = {}) => {
+	try {
+		const response = await api.get(`/movie/${id}/reviews`, {
+			params: { language: 'en-US' },
+			...options
+		});
+
+		return response.data.results;
+	} catch (error) {
+		throw new Error('Something went wrong', { cause: error });
+	}
+};

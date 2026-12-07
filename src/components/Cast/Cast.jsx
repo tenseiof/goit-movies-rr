@@ -4,7 +4,7 @@ import axios from 'axios';
 import { getMovieCredits } from '../../services/movieService';
 
 const IMG_BASE_URL = 'https://image.tmdb.org/t/p/';
-const PLACEHOLDER_AVATAR = 'https://placehold.co/300x450?text=No+Poster';
+const PLACEHOLDER_AVATAR = 'https://placehold.co/300x450?text=No+Photo';
 
 export const Cast = () => {
 	const [cast, setCast] = useState([]);
@@ -79,7 +79,7 @@ export const Cast = () => {
 		>
 			{cast.map(({ id, name, character, profile_path }) => {
 				const photoUrl = profile_path
-					? `${IMG_BASE_URL}/w200${profile_path}`
+					? `${IMG_BASE_URL}w200${profile_path}`
 					: PLACEHOLDER_AVATAR;
 
 				return (
