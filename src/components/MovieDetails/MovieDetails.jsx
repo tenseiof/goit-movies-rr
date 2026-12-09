@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Outlet, useParams } from 'react-router';
+import { Link, Outlet, useLocation, useParams } from 'react-router';
 import axios from 'axios';
 import { getMovieById } from '../../services/movieService';
 
@@ -13,6 +13,9 @@ const MovieDetails = () => {
 
 	const controllerRef = useRef(null);
 	const { movieId } = useParams();
+
+	const location = useLocation();
+	const backLink = location.state?.from ?? '/';
 
 	useEffect(() => {
 		if (controllerRef.current) {
@@ -90,6 +93,7 @@ const MovieDetails = () => {
 
 	return (
 		<>
+			<Link to={backLink}>← Go back</Link>
 			<section
 				style={
 					backdropUrl
@@ -137,10 +141,14 @@ const MovieDetails = () => {
 				<h3>Additional information</h3>
 				<ul>
 					<li>
-						<Link to='cast'>Cast</Link>
+						<Link to='cast' state={location.state}>
+							Cast
+						</Link>
 					</li>
 					<li>
-						<Link to='reviews'>Reviews</Link>
+						<Link to='reviews' state={location.state}>
+							Reviews
+						</Link>
 					</li>
 				</ul>
 				<Outlet />
