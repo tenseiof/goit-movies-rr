@@ -12,7 +12,7 @@ const NotFound = lazy(() => import('../pages/NotFound'));
 
 function App() {
 	return (
-		<Suspense fallback={<div>Loading page...</div>}>
+		<Suspense fallback={<main className='page-shell'><div className='state-message'><span className='spinner' /><p>Loading page...</p></div></main>}>
 			<Routes>
 				<Route path='/' element={<Layout />}>
 					<Route index element={<HomePage />} />
