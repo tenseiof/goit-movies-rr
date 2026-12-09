@@ -9,31 +9,21 @@ const MoviesPage = () => {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const urlQuery = searchParams.get('query') ?? '';
 
-	const [query, setQuery] = useState(urlQuery);
 	const [movies, setMovies] = useState([]);
-	const [isLoading, setIsLoading] = useState(false);
+	const [loadingQuery, setLoadingQuery] = useState(null);
 	const [error, setError] = useState(null);
-	const [hasSearched, setHasSearched] = useState(false);
+
+	const isLoading = loadingQuery === urlQuery && Boolean(urlQuery);
 
 	useEffect(() => {
-		setQuery(urlQuery);
-	}, [urlQuery]);
-
-	useEffect(() => {
-		if (!urlQuery.trim()) {
-			setMovies([]);
-			setError(null);
-			setHasSearched(false);
-			setIsLoading(false);
-			return;
-		}
+		if (!urlQuery.trim()) return;
 
 		const controller = new AbortController();
 
 		const fetchMovies = async () => {
-			setIsLoading(true);
+			setLoadingQuery(urlQuery);
+			setMovies([]);
 			setError(null);
-			setHasSearched(true);
 
 			try {
 				const data = await getMoviesByQuery(urlQuery, {
@@ -48,11 +38,10 @@ const MoviesPage = () => {
 				if (!isCanceled) {
 					console.error(error);
 					setError(error);
-					setMovies([]);
 				}
 			} finally {
 				if (!controller.signal.aborted) {
-					setIsLoading(false);
+					setLoadingQuery(null);
 				}
 			}
 		};
@@ -67,25 +56,23 @@ const MoviesPage = () => {
 	const handleFormSubmit = e => {
 		e.preventDefault();
 
-		const newQuery = query.trim().toLowerCase();
+		const formData = new FormData(e.currentTarget);
+		const newQuery = formData.get('query').trim().toLowerCase();
 
-		if (!newQuery) return;
-
-		if (newQuery === urlQuery) return;
+		if (!newQuery || newQuery === urlQuery) return;
 
 		setSearchParams({ query: newQuery });
 	};
 
 	return (
 		<>
-			<form className='form' onSubmit={handleFormSubmit}>
+			<form key={urlQuery} className='form' onSubmit={handleFormSubmit}>
 				<input
 					id='name'
 					type='text'
-					name='name'
+					name='query'
 					className='input'
-					onChange={e => setQuery(e.target.value)}
-					value={query}
+					defaultValue={urlQuery}
 					required
 				/>
 
@@ -98,7 +85,7 @@ const MoviesPage = () => {
 				<h2>Loading movies...</h2>
 			) : error ? (
 				<h2>Something went wrong, try again...</h2>
-			) : movies.length > 0 ? (
+			) : urlQuery && movies.length > 0 ? (
 				<>
 					<h2>Results for {urlQuery} movies:</h2>
 
@@ -109,7 +96,7 @@ const MoviesPage = () => {
 					</ul>
 				</>
 			) : (
-				hasSearched && <h2>No movies found</h2>
+				urlQuery && <h2>No movies found</h2>
 			)}
 		</>
 	);

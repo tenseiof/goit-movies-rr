@@ -6,7 +6,7 @@ import { getMovieCredits } from '../../services/movieService';
 const IMG_BASE_URL = 'https://image.tmdb.org/t/p/';
 const PLACEHOLDER_AVATAR = 'https://placehold.co/300x450?text=No+Photo';
 
-export const Cast = () => {
+const Cast = () => {
 	const [cast, setCast] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState(null);
@@ -117,3 +117,5 @@ export const Cast = () => {
 		</ul>
 	);
 };
+
+export default Cast;

@@ -3,7 +3,7 @@ import { useParams } from 'react-router';
 import axios from 'axios';
 import { getMovieReviews } from '../../services/movieService';
 
-export const Reviews = () => {
+const Reviews = () => {
 	const [reviews, setReviews] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState(null);
@@ -96,3 +96,5 @@ export const Reviews = () => {
 		</ul>
 	);
 };
+
+export default Reviews;
